@@ -13,6 +13,7 @@ React + TypeScript, construído sobre a stack do padrão do portfólio: Vite, Ta
 ![Vite](https://img.shields.io/badge/Vite-8-646cff)
 ![TanStack Query](https://img.shields.io/badge/TanStack_Query-v5-ff4154)
 ![Recharts](https://img.shields.io/badge/Recharts-charts-22b5bf)
+![CI](https://github.com/GaberSs/financeflow/actions/workflows/ci.yml/badge.svg)
 
 </div>
 
@@ -61,18 +62,26 @@ Seguindo o padrão do portfólio, a API real será implementada em **NestJS + Po
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # build de produção em dist/
+npm run dev        # http://localhost:5173
+npm run build      # build de produção em dist/
+npm run test       # testes unitários (Vitest)
+npm run typecheck  # checagem de tipos
+npm run lint       # lint
 ```
 
 Credenciais do demo já vêm preenchidas na tela de login — é só entrar.
 
+## Qualidade
+
+- **Testes** com Vitest + Testing Library (camada de dados, utilitários e componentes).
+- **CI** com GitHub Actions: lint, type check, testes e build a cada push/PR (`.github/workflows/ci.yml`).
+- Tipagem estrita, componentes reutilizáveis e separação entre interface, dados e regras.
+
 ## Próximos passos
 
-- Relatórios mensais/anuais com exportação CSV e PDF.
-- Transações recorrentes automáticas.
-- Backend NestJS/Prisma + autenticação real.
-- Testes (Vitest + Testing Library) e E2E (Playwright) + GitHub Actions.
+- Backend NestJS/Prisma + autenticação real (substituindo a camada mock).
+- Testes E2E (Playwright) dos fluxos principais.
+- Transações recorrentes com geração automática.
 
 ## Licença
 
