@@ -54,9 +54,9 @@ src/
 
 A camada `lib/api.ts` isola o acesso a dados atrás de uma interface tipada. Nesta versão ela roda **em memória no navegador** (com persistência em `localStorage`) para que o demo seja interativo sem backend. Trocá-la por chamadas HTTP reais é uma mudança localizada — a UI, os hooks de dados e os formulários não mudam.
 
-## Backend (planejado)
+## Backend (NestJS + Prisma)
 
-Seguindo o padrão do portfólio, a API real será implementada em **NestJS + PostgreSQL + Prisma**, com autenticação JWT e documentação Swagger, substituindo a camada mock sem alterar a interface. O `.env.example` já reflete as variáveis esperadas.
+O backend real está em [`server/`](./server): **NestJS + Prisma + PostgreSQL**, com autenticação **JWT**, validação (class-validator) e documentação **Swagger** em `/docs`. Ele implementa a mesma interface da camada mock (auth, transações, contas, metas, dashboard), isolando dados por usuário, pronto para substituir o mock sem alterar a UI. Veja o [README do server](./server/README.md) para rodar.
 
 ## Rodando
 
@@ -79,7 +79,7 @@ Credenciais do demo já vêm preenchidas na tela de login — é só entrar.
 
 ## Próximos passos
 
-- Backend NestJS/Prisma + autenticação real (substituindo a camada mock).
+- Conectar o front-end à API (`VITE_API_URL`) substituindo a camada mock.
 - Testes E2E (Playwright) dos fluxos principais.
 - Transações recorrentes com geração automática.
 

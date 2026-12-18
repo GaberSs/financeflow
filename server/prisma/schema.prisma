@@ -1,0 +1,99 @@
+// FinanceFlow — Prisma schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  checking
+  savings
+  wallet
+  credit
+}
+
+enum TxKind {
+  income
+  expense
+  transfer_in
+  transfer_out
+}
+
+enum CategoryKind {
+  income
+  expense
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  accounts     Account[]
+  categories   Category[]
+  transactions Transaction[]
+  goals        Goal[]
+}
+
+model Account {
+  id             String        @id @default(uuid())
+  name           String
+  type           AccountType
+  initialBalance Decimal       @default(0) @db.Decimal(14, 2)
+  color          String        @default("#059669")
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String
+  transactions   Transaction[]
+  createdAt      DateTime      @default(now())
+
+  @@index([userId])
+}
+
+model Category {
+  id           String        @id @default(uuid())
+  name         String
+  kind         CategoryKind
+  color        String        @default("#64748b")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+model Transaction {
+  id          String    @id @default(uuid())
+  description String
+  amount      Decimal   @db.Decimal(14, 2)
+  kind        TxKind
+  date        DateTime  @db.Date
+  recurring   Boolean   @default(false)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId   String
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, date])
+  @@index([accountId])
+}
+
+model Goal {
+  id        String   @id @default(uuid())
+  name      String
+  target    Decimal  @db.Decimal(14, 2)
+  saved     Decimal  @default(0) @db.Decimal(14, 2)
+  deadline  DateTime @db.Date
+  color     String   @default("#059669")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
