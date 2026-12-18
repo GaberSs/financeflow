@@ -296,11 +296,48 @@ export const api = {
     return delay({ income, expense, balance, prevIncome: sum(prev, 'income'), prevExpense: sum(prev, 'expense'), byCategory, evolution, recent });
   },
 
+  async getReport(scope: 'month' | 'year', period: string) {
+    const inPeriod = (t: Transaction) => (scope === 'month' ? t.date.startsWith(period) : t.date.startsWith(period + '-'));
+    const rows = db.transactions.filter(inPeriod);
+    const income = rows.filter((t) => t.kind === 'income').reduce((s, t) => s + t.amount, 0);
+    const expense = rows.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amount, 0);
+
+    const byCategory = db.categories
+      .map((c) => ({
+        category: c.name,
+        kind: c.kind,
+        color: c.color,
+        total: rows.filter((t) => t.categoryId === c.id).reduce((s, t) => s + t.amount, 0),
+      }))
+      .filter((x) => x.total > 0)
+      .sort((a, b) => b.total - a.total);
+
+    const byMonth: { month: string; income: number; expense: number }[] = [];
+    if (scope === 'year') {
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${period}-${String(m).padStart(2, '0')}`;
+        byMonth.push({
+          month: ym,
+          income: db.transactions.filter((t) => t.date.startsWith(ym) && t.kind === 'income').reduce((s, t) => s + t.amount, 0),
+          expense: db.transactions.filter((t) => t.date.startsWith(ym) && t.kind === 'expense').reduce((s, t) => s + t.amount, 0),
+        });
+      }
+    }
+
+    const transactions = rows
+      .map((t) => ({ ...t, categoryName: db.categories.find((c) => c.id === t.categoryId)?.name ?? '—', accountName: db.accounts.find((a) => a.id === t.accountId)?.name ?? '—' }))
+      .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+    return delay({ scope, period, income, expense, balance: income - expense, byCategory, byMonth, transactions });
+  },
+
   reset() {
     db = seed();
     save(db);
   },
 };
+
+export type ReportData = Awaited<ReturnType<typeof api.getReport>>;
 
 export type DashboardData = Awaited<ReturnType<typeof api.getDashboard>>;
 export type AccountWithBalance = Account & { balance: number };

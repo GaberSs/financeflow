@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowLeftRight, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Receipt, Sun, Target, Wallet, X } from 'lucide-react';
+import { ArrowLeftRight, FileBarChart, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Receipt, Sun, Target, Wallet, X } from 'lucide-react';
 import { useApp } from '@/store';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ const NAV = [
   { to: '/transactions', label: 'Transações', icon: Receipt },
   { to: '/accounts', label: 'Contas', icon: Wallet },
   { to: '/goals', label: 'Metas', icon: Target },
+  { to: '/reports', label: 'Relatórios', icon: FileBarChart },
 ];
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {

@@ -8,6 +8,7 @@ import { Dashboard } from '@/pages/Dashboard';
 import { Transactions } from '@/pages/Transactions';
 import { Accounts } from '@/pages/Accounts';
 import { Goals } from '@/pages/Goals';
+import { Reports } from '@/pages/Reports';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 15_000 } },
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/accounts" element={<Accounts />} />
             <Route path="/goals" element={<Goals />} />
+            <Route path="/reports" element={<Reports />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

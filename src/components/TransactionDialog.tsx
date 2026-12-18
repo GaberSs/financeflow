@@ -17,6 +17,7 @@ const schema = z.object({
   categoryId: z.string().min(1, 'Selecione uma categoria'),
   accountId: z.string().min(1, 'Selecione uma conta'),
   date: z.string().min(1, 'Informe a data'),
+  recurring: z.boolean().optional(),
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -55,14 +56,15 @@ export function TransactionDialog({ open, onOpenChange, editing, accounts, categ
         categoryId: editing.categoryId ?? '',
         accountId: editing.accountId,
         date: editing.date,
+        recurring: editing.recurring,
       });
     } else {
-      reset({ description: '', amount: undefined as unknown as number, kind: 'expense', categoryId: '', accountId: accounts[0]?.id ?? '', date: todayISO() });
+      reset({ description: '', amount: undefined as unknown as number, kind: 'expense', categoryId: '', accountId: accounts[0]?.id ?? '', date: todayISO(), recurring: false });
     }
   }, [open, editing, accounts, reset]);
 
   const onSubmit = async (v: FormValues) => {
-    const payload = { ...v, recurring: editing?.recurring ?? false };
+    const payload = { ...v, recurring: v.recurring ?? false };
     if (editing) await update.mutateAsync({ id: editing.id, dto: payload });
     else await create.mutateAsync(payload);
     onOpenChange(false);
@@ -141,6 +143,11 @@ export function TransactionDialog({ open, onOpenChange, editing, accounts, categ
               {errors.accountId && <p className="text-xs text-[var(--expense)]">{errors.accountId.message}</p>}
             </div>
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-[var(--primary)]" {...register('recurring')} />
+            Transação recorrente (repete todo mês)
+          </label>
 
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>

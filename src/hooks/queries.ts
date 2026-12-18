@@ -30,6 +30,9 @@ export const useTransactions = (params: TxParams) =>
 
 export const useGoals = () => useQuery({ queryKey: ['goals'], queryFn: () => api.getGoals() });
 
+export const useReport = (scope: 'month' | 'year', period: string) =>
+  useQuery({ queryKey: ['report', scope, period], queryFn: () => api.getReport(scope, period) });
+
 /* --- mutations --- */
 export function useTxMutations() {
   const qc = useQueryClient();
